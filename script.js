@@ -1,116 +1,260 @@
 // ضعي هنا رابط Web App URL الذي نسختيه من Google Apps Script
-const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbw56Kqcam7NFmT8dFcDpg5h4C1pOalwwl_fgE4zOzN1zbJGuZ9E3jcxtXSdW1sbGKbm/exec";
+const GOOGLE_SHEET_URL = "ضع_رابط_جوجل_شيت_هنا";
 
-let EXAMS_DATA = [];
+let SURAHS_DATA = [];
+let currentSurah = null;
 let currentExam = null;
 let userAnswers = {};
 let isSubmitted = false;
 let filterErrorsOnly = false;
+let activeViewId = "surahsView";
 const LETTERS = ["أ", "ب", "ج", "د"];
 
-// تحميل قائمة الاختبارات وملفات الـ JSON تلقائياً
-async function loadAllExams() {
-    const grid = document.getElementById("modelsGrid");
-    grid.innerHTML = `<p style="text-align:center;color:var(--text-muted);">جاري تحميل الاختبارات...</p>`;
+async function loadPlatformData() {
+    const grid = document.getElementById("surahsGrid");
+    grid.innerHTML = `<p style="text-align:center;color:var(--text-muted);grid-column:1/-1;">جاري تحميل السور والاختبارات...</p>`;
 
     try {
         const listRes = await fetch("exams-list.json");
-        const files = await listRes.json();
+        const surahsConfig = await listRes.json();
 
-        const loaded = [];
-        for (const file of files) {
-            const res = await fetch(file);
-            const examObj = await res.json();
-            loaded.push(examObj);
+        const loadedSurahs = [];
+
+        for (const surah of surahsConfig) {
+            const loadedCategories = [];
+            let surahExamsCount = 0;
+
+            for (const cat of (surah.categories || [])) {
+                const examsInCat = [];
+                for (const file of (cat.files || [])) {
+                    const res = await fetch(file);
+                    const examObj = await res.json();
+                    examObj._categoryName = cat.categoryName;
+                    examObj._surahName = surah.surahName;
+                    examsInCat.push(examObj);
+                    surahExamsCount++;
+                }
+                loadedCategories.push({
+                    categoryName: cat.categoryName,
+                    exams: examsInCat
+                });
+            }
+
+            loadedSurahs.push({
+                surahId: surah.surahId,
+                surahName: surah.surahName,
+                tag: surah.tag || surah.surahName,
+                description: surah.description || "",
+                comingSoonExams: surah.comingSoonExams || [],
+                examsCount: surahExamsCount,
+                categories: loadedCategories
+            });
         }
 
-        // بطاقة الحزب الثامن القادمة تلقائياً
-        loaded.push({
-            id: "model-hizb-8",
-            tag: "الحزب الثامن (قريباً)",
-            title: "نموذج الحزب الثامن — سورة آل عمران والنساء",
-            description: "سيتم تفعيل هذا الاختبار فور نزول نموذج الأسئلة الخاص بالحزب الثامن بإذن الله.",
-            totalPoints: 0,
-            questionsCount: 0,
-            upcoming: true,
-            sections: []
-        });
-
-        EXAMS_DATA = loaded;
-        renderHome();
+        SURAHS_DATA = loadedSurahs;
+        renderSurahsHome();
     } catch (err) {
-        grid.innerHTML = `<p style="text-align:center;color:var(--error);">تعذر تحميل ملفات الاختبارات. تأكد من رفع الملفات على الاستضافة أو تشغيل Live Server.</p>`;
+        grid.innerHTML = `<p style="text-align:center;color:var(--error);grid-column:1/-1;">تعذر تحميل بيانات السور والاختبارات. تأكد من رفع الملفات على الاستضافة.</p>`;
         console.error(err);
     }
 }
 
-function renderHome() {
-    const grid = document.getElementById("modelsGrid");
+function setActiveView(viewId) {
+    activeViewId = viewId;
+    document.querySelectorAll(".view-section").forEach(v => v.classList.remove("active"));
+    const target = document.getElementById(viewId);
+    if (target) target.classList.add("active");
+
+    const headerActions = document.getElementById("headerActions");
+    const backBtn = document.getElementById("headerBackBtn");
+
+    if (!headerActions || !backBtn) return;
+
+    if (viewId === "surahsView") {
+        headerActions.style.display = "none";
+    } else if (viewId === "surahExamsView") {
+        headerActions.style.display = "block";
+        backBtn.textContent = "← كل السور";
+    } else if (viewId === "examView") {
+        headerActions.style.display = "block";
+        backBtn.textContent = `← ${currentSurah ? currentSurah.surahName : "اختبارات السورة"}`;
+    }
+}
+
+function handleHeaderBack() {
+    if (activeViewId === "examView") {
+        backToSelectedSurah();
+    } else if (activeViewId === "surahExamsView") {
+        goSurahsHome();
+    }
+}
+
+function renderSurahsHome() {
+    const grid = document.getElementById("surahsGrid");
     grid.innerHTML = "";
 
-    EXAMS_DATA.forEach(exam => {
-        const bestScore = localStorage.getItem("best_" + exam.id);
+    SURAHS_DATA.forEach(surah => {
         const card = document.createElement("div");
-        card.className = "model-card" + (exam.upcoming ? " upcoming" : "");
-
-        let bestHtml = "";
-        if (bestScore !== null && !exam.upcoming) {
-            bestHtml = `<div class="best-score-badge">أعلى درجة محققة: ${bestScore} / ${exam.totalPoints}</div>`;
-        }
+        card.className = "model-card";
 
         card.innerHTML = `
             <div>
-                <span class="card-tag">${exam.tag}</span>
-                <h3>${exam.title}</h3>
-                <p style="color: var(--text-muted); font-size: 0.92rem;">${exam.description}</p>
+                <span class="card-tag">${surah.tag}</span>
+                <h3>${surah.surahName}</h3>
+                <p class="card-desc">${surah.description}</p>
             </div>
-            <div>
-                ${!exam.upcoming ? `
-                    <div class="card-stats">
-                        <span>عدد الأسئلة: <strong>${exam.questionsCount}</strong></span>
-                        <span>الدرجة الكلية: <strong>${exam.totalPoints}</strong></span>
-                    </div>
-                    ${bestHtml}
-                    <button class="btn btn-primary" style="width: 100%;" onclick="startExam('${exam.id}')">
-                        ابدأ الاختبار الآن
-                    </button>
-                ` : `
-                    <div class="card-stats">
-                        <span>قيد الإعداد والإضافة</span>
-                    </div>
-                    <button class="btn" style="width: 100%;" disabled>قريباً بإذن الله</button>
-                `}
+            <div class="card-bottom">
+                <div class="card-stats">
+                    <span>الاختبارات المتاحة: <strong>${surah.examsCount}</strong></span>
+                    <span>الأقسام: <strong>${surah.categories.length}</strong></span>
+                </div>
+                <button type="button" class="btn btn-primary" style="width: 100%;" onclick="openSurah('${surah.surahId}')">
+                    عرض اختبارات السورة
+                </button>
             </div>
         `;
         grid.appendChild(card);
     });
 }
 
-function goHome() {
-    document.getElementById("examView").classList.remove("active");
-    document.getElementById("homeView").classList.add("active");
-    document.getElementById("headerActions").style.display = "none";
-    renderHome();
+function goSurahsHome() {
+    currentSurah = null;
+    currentExam = null;
+    setActiveView("surahsView");
+    renderSurahsHome();
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function openSurah(surahId) {
+    currentSurah = SURAHS_DATA.find(s => s.surahId === surahId);
+    if (!currentSurah) return;
+
+    document.getElementById("selectedSurahTitle").textContent = currentSurah.surahName;
+    document.getElementById("selectedSurahDesc").textContent = "اختر النموذج المطلوب لبدء الاختبار التفاعلي";
+
+    const container = document.getElementById("surahCategoriesContainer");
+    container.innerHTML = "";
+
+    currentSurah.categories.forEach(cat => {
+        if (!cat.exams || cat.exams.length === 0) return;
+
+        const banner = document.createElement("div");
+        banner.className = "section-banner";
+        banner.textContent = cat.categoryName;
+        container.appendChild(banner);
+
+        const catGrid = document.createElement("div");
+        catGrid.className = "models-grid";
+
+        cat.exams.forEach(exam => {
+            const bestScore = localStorage.getItem("best_" + exam.id);
+            const card = document.createElement("div");
+            card.className = "model-card";
+
+            let bestHtml = "";
+            if (bestScore !== null) {
+                bestHtml = `<div class="best-score-badge">أعلى درجة محققة: ${bestScore} / ${exam.totalPoints}</div>`;
+            }
+
+            card.innerHTML = `
+                <div>
+                    <span class="card-tag">${exam.tag || cat.categoryName}</span>
+                    <h3>${exam.title}</h3>
+                    <p class="card-desc">${exam.description || ""}</p>
+                </div>
+                <div class="card-bottom">
+                    <div class="card-stats">
+                        <span>عدد الأسئلة: <strong>${exam.questionsCount}</strong></span>
+                        <span>الدرجة الكلية: <strong>${exam.totalPoints}</strong></span>
+                    </div>
+                    ${bestHtml}
+                    <button type="button" class="btn btn-primary" style="width: 100%;" onclick="startExam('${exam.id}')">
+                        ابدأ الاختبار الآن
+                    </button>
+                </div>
+            `;
+            catGrid.appendChild(card);
+        });
+
+        container.appendChild(catGrid);
+    });
+
+    if (currentSurah.comingSoonExams && currentSurah.comingSoonExams.length > 0) {
+        const soonBanner = document.createElement("div");
+        soonBanner.className = "section-banner";
+        soonBanner.textContent = "نماذج قيد الإعداد";
+        container.appendChild(soonBanner);
+
+        const soonGrid = document.createElement("div");
+        soonGrid.className = "models-grid";
+
+        currentSurah.comingSoonExams.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "model-card coming-soon";
+            card.innerHTML = `
+                <div>
+                    <span class="card-tag">${item.tag || "قريباً بإذن الله"}</span>
+                    <h3>${item.title}</h3>
+                    <p class="card-desc">${item.description || ""}</p>
+                </div>
+                <div class="card-bottom">
+                    <div class="card-stats">
+                        <span>${item.statusLabel || "قيد الإعداد والإضافة"}</span>
+                    </div>
+                    <button type="button" class="btn btn-disabled" style="width: 100%;" disabled>
+                        ${item.btnLabel || "قريباً بإذن الله"}
+                    </button>
+                </div>
+            `;
+            soonGrid.appendChild(card);
+        });
+
+        container.appendChild(soonGrid);
+    }
+
+    setActiveView("surahExamsView");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function backToSelectedSurah() {
+    if (currentSurah) {
+        openSurah(currentSurah.surahId);
+    } else {
+        goSurahsHome();
+    }
+}
+
+function findExamById(examId) {
+    for (const s of SURAHS_DATA) {
+        for (const c of (s.categories || [])) {
+            const found = (c.exams || []).find(e => e.id === examId);
+            if (found) return found;
+        }
+    }
+    return null;
+}
+
 function startExam(examId) {
-    currentExam = EXAMS_DATA.find(e => e.id === examId);
-    if (!currentExam || currentExam.upcoming) return;
+    currentExam = findExamById(examId);
+    if (!currentExam) return;
 
     userAnswers = {};
     isSubmitted = false;
     filterErrorsOnly = false;
 
-    document.getElementById("homeView").classList.remove("active");
-    document.getElementById("examView").classList.add("active");
-    document.getElementById("headerActions").style.display = "block";
+    const nameInput = document.getElementById("studentName");
+    if (nameInput) {
+        nameInput.value = "";
+        nameInput.classList.remove("unanswered-alert");
+    }
+
+    setActiveView("examView");
     document.getElementById("resultPanel").style.display = "none";
     document.getElementById("submitArea").style.display = "block";
     document.getElementById("copyFeedback").textContent = "";
 
     document.getElementById("examTitle").textContent = currentExam.title;
-    document.getElementById("examMeta").textContent = `${currentExam.tag} • ${currentExam.questionsCount} سؤالاً • الدرجة الكلية: ${currentExam.totalPoints}`;
+    document.getElementById("examMeta").textContent = `${currentExam._surahName || ""} • ${currentExam.tag || ""} • ${currentExam.questionsCount} سؤالاً • الدرجة الكلية: ${currentExam.totalPoints}`;
 
     renderQuestions();
     updateProgress();
@@ -217,7 +361,7 @@ function findQuestion(qId) {
 }
 
 function updateProgress() {
-    let totalQ = currentExam.questionsCount;
+    const totalQ = currentExam.questionsCount;
     let answered = 0;
 
     currentExam.sections.forEach(sec => {
@@ -231,26 +375,24 @@ function updateProgress() {
         });
     });
 
-    const pct = Math.round((answered / totalQ) * 100);
+    const pct = totalQ > 0 ? Math.round((answered / totalQ) * 100) : 0;
     document.getElementById("progressText").textContent = `تمت الإجابة على ${answered} من ${totalQ} (${pct}%)`;
     document.getElementById("progressFill").style.width = pct + "%";
 }
 
 function submitExam() {
-    // 1. التحقق من اسم الطالب
     const nameInput = document.getElementById("studentName");
-    const sName = nameInput.value.trim();
+    const sName = nameInput ? nameInput.value.trim() : "";
     if (!sName) {
         alert("من فضلك اكتب اسم الطالب / المتسابق أولاً قبل اعتماد الإجابات.");
-        nameInput.focus();
-        nameInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (nameInput) {
+            nameInput.focus();
+            nameInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
         return;
     }
 
-    // 2. التحقق من إجابة جميع الأسئلة وكل صفوف الجداول
     let firstMissingElement = null;
-
-    // إزالة أي تمييز قديم لأسئلة ناقصة
     document.querySelectorAll(".unanswered-alert").forEach(el => el.classList.remove("unanswered-alert"));
 
     currentExam.sections.forEach(sec => {
@@ -259,9 +401,7 @@ function submitExam() {
             let questionComplete = true;
 
             if (q.type === "mcq") {
-                if (userAnswers[q.id] === undefined) {
-                    questionComplete = false;
-                }
+                if (userAnswers[q.id] === undefined) questionComplete = false;
             } else if (q.type === "grid") {
                 const ansObj = userAnswers[q.id] || {};
                 for (let rIdx = 0; rIdx < q.rows.length; rIdx++) {
@@ -273,10 +413,8 @@ function submitExam() {
             }
 
             if (!questionComplete) {
-                card.classList.add("unanswered-alert");
-                if (!firstMissingElement) {
-                    firstMissingElement = card;
-                }
+                if (card) card.classList.add("unanswered-alert");
+                if (!firstMissingElement) firstMissingElement = card;
             }
         });
     });
@@ -287,7 +425,6 @@ function submitExam() {
         return;
     }
 
-    // 3. بدء التصحيح بعد التأكد من اكتمال كل الخانات
     isSubmitted = true;
     let earnedScore = 0;
 
@@ -304,6 +441,7 @@ function submitExam() {
 
                 q.options.forEach((_, idx) => {
                     const el = document.getElementById(`opt_${q.id}_${idx}`);
+                    if (!el) return;
                     if (idx === q.correct) el.classList.add("is-correct");
                     else if (idx === userAns && userAns !== q.correct) el.classList.add("is-wrong");
                 });
@@ -315,12 +453,12 @@ function submitExam() {
                     const uCol = ansObj[rIdx];
                     if (uCol === r.correct) {
                         correctRows++;
-                        rowEl.classList.add("row-correct");
+                        if (rowEl) rowEl.classList.add("row-correct");
                     } else {
-                        rowEl.classList.add("row-wrong");
+                        if (rowEl) rowEl.classList.add("row-wrong");
                         const corrInput = document.getElementById(`radio_${q.id}_${rIdx}_${r.correct}`);
-                        if (corrInput && corrInput.parentElement) {
-                            corrInput.parentElement.innerHTML += ` <span style="color:var(--success);font-weight:800;">✓</span>`;
+                        if (corrInput && corrInput.parentElement && !corrInput.parentElement.querySelector(".corr-mark")) {
+                            corrInput.parentElement.innerHTML += ` <span class="corr-mark" style="color:var(--success);font-weight:800;">✓</span>`;
                         }
                     }
                 });
@@ -330,9 +468,11 @@ function submitExam() {
                 isQuestionFullyCorrect = (correctRows === q.rows.length);
             }
 
-            card.classList.add(isQuestionFullyCorrect ? "correct-card" : "wrong-card");
-            fb.classList.add("show", isQuestionFullyCorrect ? "ok" : "err");
-            fb.textContent = (isQuestionFullyCorrect ? "✓ إجابة صحيحة — " : "✗ راجع الموضع الصحيح — ") + q.ref;
+            if (card) card.classList.add(isQuestionFullyCorrect ? "correct-card" : "wrong-card");
+            if (fb) {
+                fb.classList.add("show", isQuestionFullyCorrect ? "ok" : "err");
+                fb.textContent = (isQuestionFullyCorrect ? "✓ إجابة صحيحة — " : "✗ راجع الموضع الصحيح — ") + q.ref;
+            }
         });
     });
 
@@ -352,7 +492,7 @@ function submitExam() {
     document.getElementById("scoreTotal").textContent = `/ ${currentExam.totalPoints}`;
     document.getElementById("resultGrade").textContent = `${gradeMsg} (${pct}%)`;
     document.getElementById("resultStudentName").textContent = `اسم الطالب: ${sName}`;
-    document.getElementById("resultSummary").textContent = `الاختبار: ${currentExam.title} — ${currentExam.tag}`;
+    document.getElementById("resultSummary").textContent = `${currentExam._surahName || ""} — ${currentExam.title} (${currentExam.tag || ""})`;
 
     document.getElementById("resultPanel").style.display = "block";
     document.getElementById("submitArea").style.display = "none";
@@ -360,12 +500,13 @@ function submitExam() {
 
     sendResultToGoogleSheet({
         studentName: sName,
-        examTitle: `${currentExam.title} (${currentExam.tag})`,
+        examTitle: `${currentExam._surahName || ""} - ${currentExam.title} (${currentExam.tag || ""})`,
         score: earnedScore,
         totalPoints: currentExam.totalPoints,
         percentage: pct
     });
 }
+
 function sendResultToGoogleSheet(payload) {
     if (!GOOGLE_SHEET_URL || GOOGLE_SHEET_URL === "ضع_رابط_جوجل_شيت_هنا") return;
 
@@ -392,16 +533,18 @@ function toggleErrorFilter() {
 }
 
 function copyResultForSupervisor() {
-    const sName = document.getElementById("studentName").value.trim() || "غير محدد";
+    const nameInput = document.getElementById("studentName");
+    const sName = (nameInput ? nameInput.value.trim() : "") || "غير محدد";
     const score = document.getElementById("scoreValue").textContent;
     const total = currentExam.totalPoints;
     const pct = Math.round((parseFloat(score) / total) * 100);
 
     const msg = `أكاديمية الأمل لتحفيظ القرءان وعلوم القرءان\n` +
-                `منصة اختبارات القرأن الكريم\n` +
+                `منصة اختبارات القرءان الكريم\n` +
                 `--------------------------\n` +
                 `الاسم: ${sName}\n` +
-                `الاختبار: ${currentExam.title} (${currentExam.tag})\n` +
+                `السورة: ${currentExam._surahName || ""}\n` +
+                `الاختبار: ${currentExam.title} (${currentExam.tag || ""})\n` +
                 `الدرجة: ${score} من ${total} (${pct}%)`;
 
     navigator.clipboard.writeText(msg).then(() => {
@@ -413,5 +556,4 @@ function retryExam() {
     startExam(currentExam.id);
 }
 
-// تشغيل تحميل الاختبارات عند فتح الصفحة
-loadAllExams();
+loadPlatformData();
