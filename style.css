@@ -631,3 +631,8 @@ body {
     .result-header { justify-content: center; text-align: center; }
     .result-buttons { justify-content: center; }
 }
+
+.question-card.unanswered-alert {
+    border: 2px solid #D68910;
+    background-color: #FEF9E7;
+}
