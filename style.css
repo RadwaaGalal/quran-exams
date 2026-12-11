@@ -1,638 +1,622 @@
 :root {
-    --primary: #1B4F72;
-    --primary-dark: #154360;
-    --primary-light: #EBF5FB;
-    --accent: #145A32;
-    --accent-light: #EAFAF1;
-    --gold: #D4AC0D;
-    --bg: #F4F7F9;
-    --card-bg: #FFFFFF;
-    --text-main: #1C2833;
-    --text-muted: #566573;
-    --border: #D5DBDB;
-    --error: #922B21;
-    --error-bg: #FDEDEC;
-    --success: #1E8449;
-    --success-bg: #EAFAF1;
-    --radius: 12px;
-    --shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+--primary: #154360;
+--primary-dark: #0e2f44;
+--primary-light: #ebf2f7;
+--bg-page: #f7f9fa;
+--bg-card: #ffffff;
+--text-main: #1c2833;
+--text-muted: #5d6d7e;
+--border: #e1e8ed;
+--success: #1e8449;
+--success-bg: #eafaf1;
+--error: #922b21;
+--error-bg: #fdedec;
+--warn-border: #d68910;
+--warn-bg: #fef9e7;
+--shadow-card: 0 8px 24px rgba(21, 67, 96, 0.08);
 }
 
 * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+box-sizing: border-box;
+margin: 0;
+padding: 0;
 }
 
 body {
-    font-family: 'Cairo', sans-serif;
-    background-color: var(--bg);
-    color: var(--text-main);
-    line-height: 1.7;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+font-family: "Cairo", sans-serif;
+background-color: var(--bg-page);
+color: var(--text-main);
+line-height: 1.65;
+min-height: 100vh;
+display: flex;
+flex-direction: column;
 }
 
 .quran-text {
-    font-family: 'Amiri Quran', 'Cairo', serif;
-    font-size: 1.25rem;
-    line-height: 2.1;
-    color: #111;
+font-family: "Amiri Quran", serif;
+line-height: 2.15;
 }
 
-.container {
-    width: 100%;
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 0 18px;
+/* الهيدر الأزرق المطابق للصورة */
+.site-header {
+background: linear-gradient(135deg, #0f334a, #194e70);
+color: #fff;
+padding: 22px 24px 26px;
 }
 
-/* الهيدر */
-.main-header {
-    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-    color: #fff;
-    padding: 24px 0;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+.header-inner {
+max-width: 1120px;
+margin: 0 auto;
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 16px;
+flex-wrap: wrap;
 }
 
-.header-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
+.brand-badge {
+display: inline-block;
+background: rgba(255, 255, 255, 0.14);
+color: #eaf2f8;
+font-size: 0.78rem;
+font-weight: 700;
+padding: 4px 14px;
+border-radius: 999px;
+margin-bottom: 8px;
 }
 
-.academy-badge {
-    display: inline-block;
-    background: rgba(255, 255, 255, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    padding: 4px 14px;
-    border-radius: 20px;
-    font-size: 0.9rem;
-    font-weight: 700;
-    margin-bottom: 8px;
-    color: #F9E79F;
+.academy-title {
+font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+font-weight: 800;
+line-height: 1.3;
 }
 
-.main-header h1 {
-    font-size: 1.7rem;
-    font-weight: 800;
+.platform-subtitle {
+font-size: 0.9rem;
+color: rgba(255, 255, 255, 0.85);
+margin-top: 4px;
 }
 
-.subtitle {
-    font-size: 0.95rem;
-    opacity: 0.9;
-}
-
-/* المحتوى */
+/* الحاوية الرئيسية */
 .main-container {
-    flex: 1;
-    padding-top: 28px;
-    padding-bottom: 48px;
+flex: 1;
+max-width: 1120px;
+width: 100%;
+margin: 0 auto;
+padding: 32px 20px 44px;
 }
 
-.view {
-    display: none;
+.view-section {
+display: none;
 }
 
-.view.active {
-    display: block;
-    animation: fadeIn 0.3s ease;
+.view-section.active {
+display: block;
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
+/* عنوان القسم في المنتصف مثل الصورة */
+.center-heading {
+text-align: center;
+margin-bottom: 22px;
 }
 
-/* الرئيسية */
-.surah-header {
-    text-align: center;
-    margin-bottom: 28px;
+.center-heading h2 {
+font-size: 1.65rem;
+font-weight: 800;
+color: var(--primary);
+margin-bottom: 4px;
 }
 
-.surah-header h2 {
-    color: var(--primary);
-    font-size: 1.6rem;
-    font-weight: 800;
+.center-heading p {
+font-size: 0.92rem;
+color: var(--text-muted);
 }
 
-.surah-header p {
-    color: var(--text-muted);
+/* شريط اسم الطالب */
+.student-bar {
+max-width: 680px;
+margin: 0 auto 28px;
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: 12px;
+padding: 12px 16px;
+box-shadow: 0 3px 12px rgba(21, 67, 96, 0.04);
+display: flex;
+align-items: center;
+gap: 12px;
+flex-wrap: wrap;
 }
 
-.cards-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 20px;
+.student-bar label {
+font-weight: 700;
+font-size: 0.92rem;
+color: var(--primary);
 }
 
+.student-bar input {
+flex: 1;
+min-width: 210px;
+padding: 9px 12px;
+border: 1px solid #cbd5e1;
+border-radius: 8px;
+font-family: "Cairo", sans-serif;
+font-size: 0.92rem;
+outline: none;
+}
+
+.student-bar input:focus {
+border-color: var(--primary);
+}
+
+/* شبكة البطاقات (3 أعمدة في الشاشات الواسعة مثل الصورة) */
+.models-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 22px;
+align-items: stretch;
+}
+
+/* بطاقة الاختبار / السورة بنفس طابع الصورة */
 .model-card {
-    background: var(--card-bg);
-    border-radius: var(--radius);
-    padding: 24px;
-    box-shadow: var(--shadow);
-    border-top: 5px solid var(--primary);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-top: 4px solid var(--primary);
+border-radius: 14px;
+padding: 22px 20px;
+box-shadow: var(--shadow-card);
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+min-height: 270px;
 }
 
-.model-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
-}
-
-.model-card.upcoming {
-    border-top-color: #95A5A6;
-    opacity: 0.82;
+.model-card.coming-soon {
+border-top-color: #95a5a6;
+opacity: 0.92;
 }
 
 .card-tag {
-    display: inline-block;
-    background: var(--primary-light);
-    color: var(--primary);
-    font-weight: 700;
-    font-size: 0.85rem;
-    padding: 3px 12px;
-    border-radius: 6px;
-    margin-bottom: 10px;
-    width: fit-content;
+display: inline-block;
+align-self: flex-start;
+background: var(--primary-light);
+color: var(--primary);
+font-size: 0.78rem;
+font-weight: 700;
+padding: 4px 12px;
+border-radius: 8px;
+margin-bottom: 12px;
 }
 
-.model-card.upcoming .card-tag {
-    background: #EAEDED;
-    color: #566573;
+.model-card.coming-soon .card-tag {
+background: #eceff1;
+color: #5d6d7e;
 }
 
 .model-card h3 {
-    font-size: 1.25rem;
-    margin-bottom: 8px;
-    color: var(--text-main);
+font-size: 1.2rem;
+font-weight: 800;
+color: var(--text-main);
+margin-bottom: 8px;
+line-height: 1.4;
+}
+
+.card-desc {
+font-size: 0.88rem;
+color: var(--text-muted);
+line-height: 1.6;
+margin-bottom: 16px;
+}
+
+.card-bottom {
+margin-top: auto;
 }
 
 .card-stats {
-    display: flex;
-    gap: 14px;
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    margin: 12px 0 18px;
-    padding-top: 12px;
-    border-top: 1px solid #EAEDED;
+display: flex;
+justify-content: space-between;
+align-items: center;
+font-size: 0.84rem;
+color: var(--text-muted);
+padding-top: 12px;
+margin-bottom: 14px;
+border-top: 1px solid #eef2f6;
+}
+
+.card-stats strong {
+color: var(--text-main);
+font-weight: 800;
 }
 
 .best-score-badge {
-    background: var(--accent-light);
-    color: var(--accent);
-    font-size: 0.85rem;
-    font-weight: 700;
-    padding: 6px 10px;
-    border-radius: 6px;
-    margin-bottom: 14px;
+background: var(--success-bg);
+color: var(--success);
+font-size: 0.8rem;
+font-weight: 700;
+padding: 5px 10px;
+border-radius: 8px;
+text-align: center;
+margin-bottom: 10px;
 }
 
 /* الأزرار */
 .btn {
-    font-family: 'Cairo', sans-serif;
-    font-weight: 700;
-    font-size: 0.95rem;
-    padding: 10px 20px;
-    border-radius: 8px;
-    border: none;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+font-family: "Cairo", sans-serif;
+font-size: 0.92rem;
+font-weight: 700;
+border: none;
+border-radius: 8px;
+padding: 10px 16px;
+cursor: pointer;
+transition: background 0.15s ease, opacity 0.15s ease;
 }
 
 .btn-primary {
-    background: var(--primary);
-    color: #fff;
+background: var(--primary);
+color: #fff;
 }
 
 .btn-primary:hover {
-    background: var(--primary-dark);
+background: var(--primary-dark);
 }
 
-.btn-secondary {
-    background: var(--accent);
-    color: #fff;
+.btn-disabled {
+background: #cbd2d9;
+color: #7b8794;
+cursor: not-allowed;
 }
 
-.btn-secondary:hover {
-    background: #0E3E22;
+.btn-gold {
+background: #b7791f;
+color: #fff;
 }
 
 .btn-outline {
-    background: transparent;
-    border: 2px solid var(--primary);
-    color: var(--primary);
+background: transparent;
+color: var(--primary);
+border: 1px solid var(--primary);
 }
 
-.btn-outline:hover {
-    background: var(--primary-light);
+.site-header .btn-outline {
+color: #fff;
+border-color: rgba(255, 255, 255, 0.5);
 }
 
-.btn-outline-light {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    color: #fff;
+.site-header .btn-outline:hover {
+background: rgba(255, 255, 255, 0.12);
 }
 
-.btn-outline-light:hover {
-    background: rgba(255, 255, 255, 0.22);
+/* شريط التنقل داخل صفحة السورة */
+.surah-toolbar {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 12px;
+flex-wrap: wrap;
+margin-bottom: 22px;
 }
 
-.btn-lg {
-    padding: 14px 36px;
-    font-size: 1.1rem;
+.section-banner {
+background: var(--primary-light);
+border-right: 4px solid var(--primary);
+color: var(--primary);
+font-weight: 800;
+font-size: 0.98rem;
+padding: 8px 14px;
+border-radius: 8px;
+margin-top: 22px;
+margin-bottom: 14px;
 }
 
-.btn:disabled {
-    background: #BDC3C7;
-    cursor: not-allowed;
+/* شاشة الاختبار */
+.exam-top-bar {
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: 12px;
+padding: 16px 20px;
+box-shadow: var(--shadow-card);
+margin-bottom: 18px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 14px;
+flex-wrap: wrap;
 }
 
-/* شريط الاختبار */
-.exam-topbar {
-    background: var(--card-bg);
-    padding: 18px 22px;
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    margin-bottom: 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-    position: sticky;
-    top: 10px;
-    z-index: 20;
-    border-right: 5px solid var(--primary);
-}
-
-.exam-topbar h2 {
-    font-size: 1.2rem;
-    color: var(--primary);
+.exam-top-bar h2 {
+font-size: 1.25rem;
+color: var(--primary);
 }
 
 .exam-meta {
-    font-size: 0.9rem;
-    color: var(--text-muted);
+font-size: 0.86rem;
+color: var(--text-muted);
 }
 
 .progress-box {
-    min-width: 210px;
+min-width: 220px;
 }
 
-.progress-box span {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--primary);
-    display: block;
-    margin-bottom: 5px;
+.progress-label {
+font-size: 0.82rem;
+font-weight: 700;
+color: var(--text-muted);
+margin-bottom: 6px;
 }
 
-.progress-bar {
-    height: 8px;
-    background: #E5E8E8;
-    border-radius: 10px;
-    overflow: hidden;
+.progress-track {
+height: 8px;
+background: #e2e8f0;
+border-radius: 999px;
+overflow: hidden;
 }
 
 .progress-fill {
-    height: 100%;
-    width: 0%;
-    background: var(--accent);
-    transition: width 0.3s ease;
-}
-
-.student-bar {
-    background: var(--card-bg);
-    padding: 14px 20px;
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    margin-bottom: 22px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.student-bar label {
-    font-weight: 700;
-    font-size: 0.95rem;
-    color: var(--primary);
-}
-
-.student-bar input {
-    flex: 1;
-    min-width: 220px;
-    padding: 8px 14px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 0.95rem;
-}
-
-/* أقسام الأسئلة */
-.section-banner {
-    background: var(--primary-light);
-    border-right: 6px solid var(--primary);
-    padding: 12px 18px;
-    border-radius: 8px;
-    margin: 26px 0 14px;
-    font-weight: 800;
-    color: var(--primary-dark);
-    font-size: 1.1rem;
+height: 100%;
+width: 0%;
+background: var(--primary);
+transition: width 0.2s ease;
 }
 
 .question-card {
-    background: var(--card-bg);
-    border-radius: var(--radius);
-    padding: 20px 22px;
-    margin-bottom: 16px;
-    box-shadow: var(--shadow);
-    border: 1px solid #EAEDED;
-    transition: border-color 0.2s;
-}
-
-.question-card.correct-card {
-    border: 2px solid var(--success);
-}
-
-.question-card.wrong-card {
-    border: 2px solid var(--error);
-}
-
-.question-card.hidden-by-filter {
-    display: none;
-}
-
-.q-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 12px;
-}
-
-.q-title {
-    font-weight: 700;
-    font-size: 1.05rem;
-}
-
-.q-num {
-    color: var(--primary);
-    font-weight: 800;
-}
-
-.q-pts {
-    background: #F2F4F4;
-    color: var(--text-muted);
-    font-size: 0.82rem;
-    font-weight: 700;
-    padding: 2px 10px;
-    border-radius: 12px;
-    white-space: nowrap;
-}
-
-.q-note {
-    background: #FEF9E7;
-    border-right: 4px solid var(--gold);
-    padding: 6px 12px;
-    font-size: 0.88rem;
-    color: #7D6608;
-    border-radius: 6px;
-    margin-bottom: 12px;
-}
-
-/* خيارات الاختيار من متعدد */
-.options-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.option-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 11px 15px;
-    border: 1.5px solid var(--border);
-    border-radius: 9px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    background: #fff;
-}
-
-.option-item:hover {
-    background: var(--primary-light);
-    border-color: var(--primary);
-}
-
-.option-item input[type="radio"] {
-    accent-color: var(--primary);
-    width: 18px;
-    height: 18px;
-    cursor: pointer;
-}
-
-.option-letter {
-    font-weight: 800;
-    color: var(--primary);
-}
-
-.option-item.selected {
-    background: var(--primary-light);
-    border-color: var(--primary);
-}
-
-.option-item.is-correct {
-    background: var(--success-bg) !important;
-    border-color: var(--success) !important;
-    color: var(--success);
-    font-weight: 700;
-}
-
-.option-item.is-wrong {
-    background: var(--error-bg) !important;
-    border-color: var(--error) !important;
-    color: var(--error);
-}
-
-/* جداول الربط والترتيب */
-.grid-wrapper {
-    overflow-x: auto;
-}
-
-.grid-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 8px;
-}
-
-.grid-table th {
-    background: var(--primary-light);
-    color: var(--primary-dark);
-    padding: 10px 12px;
-    font-size: 0.92rem;
-    border: 1px solid #AED6F1;
-    text-align: center;
-}
-
-.grid-table td {
-    padding: 10px 12px;
-    border: 1px solid #D6EAF8;
-    vertical-align: middle;
-}
-
-.grid-table td:first-child {
-    text-align: right;
-    min-width: 220px;
-}
-
-.grid-table td.radio-cell {
-    text-align: center;
-    cursor: pointer;
-}
-
-.grid-table tr:nth-child(even) {
-    background: #FAFCFD;
-}
-
-.grid-table tr.row-correct {
-    background: var(--success-bg) !important;
-}
-
-.grid-table tr.row-wrong {
-    background: var(--error-bg) !important;
-}
-
-.grid-table input[type="radio"] {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--primary);
-    cursor: pointer;
-}
-
-/* صندوق التوضيح بعد التصحيح */
-.feedback-box {
-    margin-top: 12px;
-    padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 0.92rem;
-    font-weight: 600;
-    display: none;
-}
-
-.feedback-box.show {
-    display: block;
-}
-
-.feedback-box.ok {
-    background: var(--success-bg);
-    color: var(--success);
-}
-
-.feedback-box.err {
-    background: var(--error-bg);
-    color: var(--error);
-}
-
-/* لوحة النتيجة */
-.result-panel {
-    background: #fff;
-    border-radius: var(--radius);
-    padding: 24px;
-    margin-bottom: 24px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.09);
-    border: 2px solid var(--accent);
-}
-
-.result-header {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    flex-wrap: wrap;
-}
-
-.score-circle {
-    width: 115px;
-    height: 115px;
-    border-radius: 50%;
-    background: var(--accent-light);
-    border: 5px solid var(--accent);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: var(--accent);
-    flex-shrink: 0;
-}
-
-.score-circle span {
-    font-size: 2rem;
-    font-weight: 800;
-    line-height: 1.1;
-}
-
-.score-circle small {
-    font-size: 0.95rem;
-    font-weight: 700;
-}
-
-.result-details {
-    flex: 1;
-}
-
-.result-details h3 {
-    color: var(--accent);
-    font-size: 1.35rem;
-    margin-bottom: 4px;
-}
-
-.result-buttons {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 14px;
-}
-
-.copy-toast {
-    display: inline-block;
-    margin-top: 8px;
-    font-size: 0.88rem;
-    font-weight: 700;
-    color: var(--accent);
-}
-
-.submit-area {
-    text-align: center;
-    margin-top: 28px;
-}
-
-.main-footer {
-    background: var(--primary-dark);
-    color: rgba(255, 255, 255, 0.85);
-    text-align: center;
-    padding: 16px 0;
-    font-size: 0.9rem;
-}
-
-@media (max-width: 600px) {
-    .main-header h1 { font-size: 1.35rem; }
-    .exam-topbar { position: static; }
-    .result-header { justify-content: center; text-align: center; }
-    .result-buttons { justify-content: center; }
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: 12px;
+padding: 18px 20px;
+margin-bottom: 14px;
+box-shadow: 0 3px 12px rgba(21, 67, 96, 0.04);
 }
 
 .question-card.unanswered-alert {
-    border: 2px solid #D68910;
-    background-color: #FEF9E7;
+border-color: var(--warn-border);
+background: var(--warn-bg);
+}
+
+.question-card.correct-card {
+border-color: #82e0aa;
+}
+
+.question-card.wrong-card {
+border-color: #f1948a;
+}
+
+.question-card.hidden-by-filter {
+display: none;
+}
+
+.q-header {
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+gap: 10px;
+margin-bottom: 10px;
+}
+
+.q-title {
+font-size: 1rem;
+font-weight: 700;
+flex: 1;
+}
+
+.q-num {
+color: var(--primary);
+font-weight: 800;
+}
+
+.q-pts {
+background: var(--primary-light);
+color: var(--primary);
+font-size: 0.78rem;
+font-weight: 700;
+padding: 3px 10px;
+border-radius: 999px;
+white-space: nowrap;
+}
+
+.q-note {
+background: #fef9e7;
+border-right: 3px solid #d68910;
+padding: 8px 12px;
+border-radius: 6px;
+font-size: 0.85rem;
+color: #7d6608;
+margin-bottom: 10px;
+}
+
+.options-list {
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+
+.option-item {
+display: flex;
+align-items: center;
+gap: 8px;
+padding: 9px 12px;
+border: 1px solid var(--border);
+border-radius: 8px;
+cursor: pointer;
+}
+
+.option-item:hover {
+background: #f8fafc;
+}
+
+.option-item input[type="radio"] {
+accent-color: var(--primary);
+}
+
+.option-letter {
+font-weight: 800;
+color: var(--primary);
+}
+
+.option-item.selected {
+border-color: var(--primary);
+background: var(--primary-light);
+}
+
+.option-item.is-correct {
+border-color: var(--success);
+background: var(--success-bg);
+}
+
+.option-item.is-wrong {
+border-color: var(--error);
+background: var(--error-bg);
+}
+
+.grid-wrapper {
+overflow-x: auto;
+}
+
+.grid-table {
+width: 100%;
+border-collapse: collapse;
+font-size: 0.9rem;
+}
+
+.grid-table th,
+.grid-table td {
+border: 1px solid var(--border);
+padding: 8px 10px;
+text-align: center;
+}
+
+.grid-table th {
+background: var(--primary-light);
+color: var(--primary);
+font-weight: 700;
+}
+
+.grid-table td:first-child {
+text-align: right;
+}
+
+.radio-cell {
+cursor: pointer;
+}
+
+.radio-cell input[type="radio"] {
+accent-color: var(--primary);
+cursor: pointer;
+}
+
+.grid-table tr.row-correct td {
+background: var(--success-bg);
+}
+
+.grid-table tr.row-wrong td {
+background: var(--error-bg);
+}
+
+.feedback-box {
+display: none;
+margin-top: 10px;
+padding: 8px 12px;
+border-radius: 8px;
+font-size: 0.86rem;
+font-weight: 700;
+}
+
+.feedback-box.show {
+display: block;
+}
+
+.feedback-box.ok {
+background: var(--success-bg);
+color: var(--success);
+}
+
+.feedback-box.err {
+background: var(--error-bg);
+color: var(--error);
+}
+
+.submit-area {
+text-align: center;
+margin-top: 24px;
+}
+
+.result-panel {
+display: none;
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-top: 4px solid var(--primary);
+border-radius: 14px;
+padding: 22px;
+margin-bottom: 20px;
+text-align: center;
+box-shadow: var(--shadow-card);
+}
+
+.score-circle {
+display: inline-flex;
+align-items: baseline;
+gap: 4px;
+background: var(--primary-light);
+color: var(--primary);
+padding: 10px 24px;
+border-radius: 999px;
+margin-bottom: 10px;
+}
+
+.score-num {
+font-size: 1.8rem;
+font-weight: 800;
+}
+
+.score-total {
+font-size: 1rem;
+font-weight: 700;
+}
+
+.result-grade {
+font-size: 1.05rem;
+font-weight: 800;
+color: var(--primary);
+margin-bottom: 4px;
+}
+
+.result-student,
+.result-summary {
+font-size: 0.88rem;
+color: var(--text-muted);
+margin-bottom: 4px;
+}
+
+.result-actions {
+display: flex;
+justify-content: center;
+gap: 8px;
+flex-wrap: wrap;
+margin-top: 14px;
+}
+
+.copy-feedback {
+margin-top: 8px;
+font-size: 0.85rem;
+font-weight: 700;
+color: var(--success);
+}
+
+/* الفوتر الأزرق المطابق للصورة */
+.site-footer {
+background: #0f334a;
+color: rgba(255, 255, 255, 0.85);
+text-align: center;
+padding: 14px 16px;
+font-size: 0.84rem;
+}
+
+@media (max-width: 960px) {
+.models-grid {
+grid-template-columns: repeat(2, 1fr);
+}
+}
+
+@media (max-width: 620px) {
+.models-grid {
+grid-template-columns: 1fr;
+}
 }
