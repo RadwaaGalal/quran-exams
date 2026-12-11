@@ -1,119 +1,105 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة اختبارات القرأن الكريم - أكاديمية الأمل</title>
-    <!-- خطوط عربية واضحة للمصحف والواجهة -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <!-- ربط ملف التنسيقات -->
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>منصة اختبارات القرآن الكريم — أكاديمية الأمل لتحفيظ القرءان وعلوم القرءان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
 </head>
 <body>
+<header class="site-header">
+<div class="header-inner">
+    <div>
+    <div class="brand-badge">أكاديمية الأمل لتحفيظ القرءان وعلوم القرءان</div>
+    <h1 class="academy-title">منصة اختبارات القرآن الكريم</h1>
+    <p class="platform-subtitle">اختبارات تفاعلية شاملة برواية حفص عن عاصم مع التصحيح الفوري والمراجعة</p>
+    </div>
+    <div id="headerActions" style="display: none;">
+    <button type="button" class="btn btn-outline" id="headerBackBtn" onclick="handleHeaderBack()">← العودة</button>
+    </div>
+</div>
+</header>
 
-    <!-- الهيدر الرسمي -->
-    <header class="main-header">
-        <div class="container header-content">
-            <div class="brand">
-                <span class="academy-badge">أكاديمية الأمل لتحفيظ القرءان وعلوم القرءان</span>
-                <h1>منصة اختبارات القرأن الكريم</h1>
-                <p class="subtitle">اختبارات تفاعلية شاملة برواية حفص عن عاصم مع التصحيح الفوري والمراجعة</p>
-            </div>
-            <div class="header-actions" id="headerActions" style="display: none;">
-                <button class="btn btn-outline-light" onclick="goHome()">
-                    <span>الرئيسية</span>
-                </button>
-            </div>
+<main class="main-container">
+<!-- الشاشة 1: السور القرآنية -->
+<section id="surahsView" class="view-section active">
+    <div class="center-heading">
+    <h2>السور القرآنية</h2>
+    <p>اختر السورة لعرض اختبارات الحفظ والمراجعة المخصصة لها</p>
+    </div>
+    <div class="models-grid" id="surahsGrid"></div>
+</section>
+
+<!-- الشاشة 2: اختبارات السورة المختارة -->
+<section id="surahExamsView" class="view-section">
+    <div class="center-heading">
+    <h2 id="selectedSurahTitle">اسم السورة</h2>
+    <p id="selectedSurahDesc">اختر النموذج المطلوب لبدء الاختبار التفاعلي</p>
+    </div>
+
+    <div class="surah-toolbar">
+    <button type="button" class="btn btn-outline" onclick="goSurahsHome()">← العودة إلى السور</button>
+    </div>
+
+    <div id="surahCategoriesContainer"></div>
+</section>
+
+<!-- الشاشة 3: شاشة حل الاختبار -->
+<section id="examView" class="view-section">
+    <div class="exam-top-bar">
+    <div>
+        <h2 id="examTitle">عنوان الاختبار</h2>
+        <div class="exam-meta" id="examMeta"></div>
+    </div>
+    <div class="progress-box">
+        <div class="progress-label" id="progressText">تمت الإجابة على 0 من 0 (0%)</div>
+        <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
         </div>
-    </header>
+    </div>
+    </div>
 
-    <!-- المحتوى الرئيسي -->
-    <main class="container main-container">
+    <div class="student-bar" style="max-width: 100%; margin: 0 0 18px;">
+    <label for="studentName">اسم الطالب / المتسابق <span style="color:#922B21;">*</span>:</label>
+    <input type="text" id="studentName" placeholder="اكتب اسمك هنا قبل اعتماد الإجابات (مطلوب)..." required />
+    </div>
 
-        <!-- شاشة اختيار الاختبار (الصفحة الرئيسية) -->
-        <section id="homeView" class="view active">
-            <div class="surah-header">
-                <h2>سورة آل عمران</h2>
-                <p>اختر النموذج المطلوب لبدء الاختبار التفاعلي</p>
-            </div>
+    <div class="result-panel" id="resultPanel">
+    <div class="score-circle">
+        <span class="score-num" id="scoreValue">0</span>
+        <span class="score-total" id="scoreTotal">/ 0</span>
+    </div>
+    <div class="result-grade" id="resultGrade"></div>
+    <div class="result-student" id="resultStudentName"></div>
+    <div class="result-summary" id="resultSummary"></div>
 
-            <div class="cards-grid" id="modelsGrid">
-                <!-- يتم تعبئة بطاقات النماذج تلقائياً عبر الجافا سكريبت -->
-            </div>
-        </section>
+    <div class="result-actions">
+        <button type="button" class="btn btn-primary" id="filterErrorsBtn" onclick="toggleErrorFilter()">عرض الأخطاء فقط للمراجعة</button>
+        <button type="button" class="btn btn-gold" onclick="copyResultForSupervisor()">نسخ النتيجة لإرسالها للمشرف</button>
+        <button type="button" class="btn btn-outline" onclick="retryExam()">إعادة الاختبار</button>
+        <button type="button" class="btn btn-outline" onclick="backToSelectedSurah()">اختبارات السورة</button>
+        <button type="button" class="btn btn-outline" onclick="goSurahsHome()">قائمة السور</button>
+    </div>
+    <div class="copy-feedback" id="copyFeedback"></div>
+    </div>
 
-        <!-- شاشة الاختبار التفاعلي -->
-        <section id="examView" class="view">
-            <!-- شريط معلومات الاختبار العلوي -->
-            <div class="exam-topbar">
-                <div>
-                    <h2 id="examTitle">عنوان الاختبار</h2>
-                    <p id="examMeta" class="exam-meta"></p>
-                </div>
-                <div class="progress-box">
-                    <span id="progressText">تمت الإجابة على 0 من 0</span>
-                    <div class="progress-bar">
-                        <div class="progress-fill" id="progressFill"></div>
-                    </div>
-                </div>
-            </div>
+    <div id="questionsContainer"></div>
 
-            <!-- حقل اسم الطالب اختياري لطباعة النتيجة -->
-            <div class="student-bar">
-                    <label for="studentName">اسم الطالب / المتسابق <span style="color: #922B21;">*</span>:</label>
-                    <input type="text" id="studentName" placeholder="اكتب اسمك الثلاثي أو الثنائي هنا (مطلوب)..." required>
-            </div>
+    <div class="submit-area" id="submitArea">
+    <button type="button" class="btn btn-primary" style="padding: 13px 38px; font-size: 1.05rem;" onclick="submitExam()">
+        اعتماد الإجابات وعرض النتيجة
+    </button>
+    </div>
+</section>
+</main>
 
-            <!-- لوحة النتيجة (تظهر بعد التصحيح) -->
-            <div id="resultPanel" class="result-panel" style="display: none;">
-                <div class="result-header">
-                    <div class="score-circle">
-                        <span id="scoreValue">0</span>
-                        <small id="scoreTotal">/ 70</small>
-                    </div>
-                    <div class="result-details">
-                        <h3 id="resultGrade">ممتاز! بارك الله في حفظك</h3>
-                        <p id="resultStudentName"></p>
-                        <p id="resultSummary"></p>
-                        <div class="result-buttons">
-                            <button class="btn btn-secondary" id="filterErrorsBtn" onclick="toggleErrorFilter()">
-                                عرض الأخطاء فقط للمراجعة
-                            </button>
-                            <button class="btn btn-primary" onclick="copyResultForSupervisor()">
-                                نسخ النتيجة لإرسالها للمشرف
-                            </button>
-                            <button class="btn btn-outline" onclick="retryExam()">
-                                إعادة الاختبار
-                            </button>
-                        </div>
-                        <span id="copyFeedback" class="copy-toast"></span>
-                    </div>
-                </div>
-            </div>
+<footer class="site-footer">
+منصة اختبارات القرآن الكريم — أكاديمية الأمل لتحفيظ القرءان وعلوم القرءان
+</footer>
 
-            <!-- حاوية الأسئلة -->
-            <div id="questionsContainer"></div>
-
-            <!-- زر تسليم الاختبار -->
-            <div class="submit-area" id="submitArea">
-                <button class="btn btn-primary btn-lg" onclick="submitExam()">
-                    اعتماد الإجابات وعرض النتيجة
-                </button>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- الفوتر -->
-    <footer class="main-footer">
-        <div class="container">
-            <p>منصة اختبارات القرأن الكريم — أكاديمية الأمل لتحفيظ القرءان وعلوم القرءان</p>
-        </div>
-    </footer>
-
-    <!-- ربط ملف الجافا سكريبت -->
-    <script src="script.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
