@@ -237,6 +237,57 @@ function updateProgress() {
 }
 
 function submitExam() {
+    // 1. التحقق من اسم الطالب
+    const nameInput = document.getElementById("studentName");
+    const sName = nameInput.value.trim();
+    if (!sName) {
+        alert("من فضلك اكتب اسم الطالب / المتسابق أولاً قبل اعتماد الإجابات.");
+        nameInput.focus();
+        nameInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+    }
+
+    // 2. التحقق من إجابة جميع الأسئلة وكل صفوف الجداول
+    let firstMissingElement = null;
+
+    // إزالة أي تمييز قديم لأسئلة ناقصة
+    document.querySelectorAll(".unanswered-alert").forEach(el => el.classList.remove("unanswered-alert"));
+
+    currentExam.sections.forEach(sec => {
+        sec.questions.forEach(q => {
+            const card = document.getElementById("card_" + q.id);
+            let questionComplete = true;
+
+            if (q.type === "mcq") {
+                if (userAnswers[q.id] === undefined) {
+                    questionComplete = false;
+                }
+            } else if (q.type === "grid") {
+                const ansObj = userAnswers[q.id] || {};
+                for (let rIdx = 0; rIdx < q.rows.length; rIdx++) {
+                    if (ansObj[rIdx] === undefined) {
+                        questionComplete = false;
+                        break;
+                    }
+                }
+            }
+
+            if (!questionComplete) {
+                card.classList.add("unanswered-alert");
+                if (!firstMissingElement) {
+                    firstMissingElement = card;
+                }
+            }
+        });
+    });
+
+    if (firstMissingElement) {
+        alert("لا يمكن اعتماد الإجابات قبل الإجابة على جميع الأسئلة وجميع صفوف الجداول.");
+        firstMissingElement.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+    }
+
+    // 3. بدء التصحيح بعد التأكد من اكتمال كل الخانات
     isSubmitted = true;
     let earnedScore = 0;
 
@@ -297,18 +348,16 @@ function submitExam() {
     else if (pct >= 75) gradeMsg = "جيد جداً! مستوى متميز مع القليل من المراجعة.";
     else if (pct >= 60) gradeMsg = "جيد! راجع مواضع المتشابهات لرفع الإتقان.";
 
-    const sName = document.getElementById("studentName").value.trim() || "غير محدد";
     document.getElementById("scoreValue").textContent = earnedScore;
     document.getElementById("scoreTotal").textContent = `/ ${currentExam.totalPoints}`;
     document.getElementById("resultGrade").textContent = `${gradeMsg} (${pct}%)`;
-    document.getElementById("resultStudentName").textContent = sName !== "غير محدد" ? `اسم الطالب: ${sName}` : "";
+    document.getElementById("resultStudentName").textContent = `اسم الطالب: ${sName}`;
     document.getElementById("resultSummary").textContent = `الاختبار: ${currentExam.title} — ${currentExam.tag}`;
 
     document.getElementById("resultPanel").style.display = "block";
     document.getElementById("submitArea").style.display = "none";
     window.scrollTo({ top: 0, behavior: "smooth" });
 
-    // إرسال النتيجة تلقائياً إلى Google Sheets
     sendResultToGoogleSheet({
         studentName: sName,
         examTitle: `${currentExam.title} (${currentExam.tag})`,
@@ -317,7 +366,6 @@ function submitExam() {
         percentage: pct
     });
 }
-
 function sendResultToGoogleSheet(payload) {
     if (!GOOGLE_SHEET_URL || GOOGLE_SHEET_URL === "ضع_رابط_جوجل_شيت_هنا") return;
 
