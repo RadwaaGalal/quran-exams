@@ -10,6 +10,16 @@
 "exams": []
 },
 {
+"id": "asbab-elnzol",
+"title": "اسباب النزول",
+"tag": "تفسير",
+"description": "موسوعة أسباب النزول مع الشرح والفيديوهات.",
+"useSurahHub": true,
+"stories": [],
+"cards": [],
+"exams": []
+},
+{
 "id": "hadith",
 "title": "الحديث",
 "tag": "الحديث الشريف",
@@ -66,7 +76,7 @@
     "tag": "سورة البقرة",
     "subtitle": "الآيات (67–73)",
     "summary": "قصة الأمر بذبح بقرة وكشف القاتل، والتشدد في الأوصاف، والعِبر والملاحظات المنهجية.",
-    "youtubeUrl": "https://youtu.be/R3YVCBr-F9k",
+    "youtubeUrl": "https://youtu.be/i8Xi6vOLrbU",
     "chapters": [
         {
         "title": "1. الجريمة والغموض",
