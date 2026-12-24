@@ -171,7 +171,7 @@ data: null
 }
 ];
 
-const ASSET_VERSION = "v5";
+const ASSET_VERSION = "v6";
 const BEST_SCORE_PREFIX = "amal_best_score_";
 
 const state = {
