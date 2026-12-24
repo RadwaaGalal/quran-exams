@@ -24,8 +24,20 @@
 </header>
 
 <main class="main-container">
-<!-- الشاشة 1: الأقسام الرئيسية (8 كروت) -->
+<!-- الشاشة 1: الأقسام الرئيسية -->
 <section id="surahsView" class="view-section active">
+    <div class="search-bar-wrap" id="globalSearchWrap">
+      <input
+        type="search"
+        id="globalSearchInput"
+        class="search-input"
+        placeholder="ابحث في كل الأقسام (صحابي، سورة، قصة، اختبار...)"
+        oninput="handleGlobalSearch(this.value)"
+        onsearch="handleGlobalSearch(this.value)"
+      />
+      <div id="globalSearchResults" class="search-results-dropdown" hidden></div>
+    </div>
+
     <div class="center-heading">
     <h2>أقسام الأكاديمية</h2>
     <p>اختر القسم المطلوب لعرض الدروس والقصص والاختبارات</p>
@@ -40,6 +52,18 @@
     <h2 id="selectedSurahTitle"></h2>
     <p id="selectedSurahDesc"></p>
     </div>
+
+    <div class="search-bar-wrap" id="sectionSearchWrap" style="display:none">
+      <input
+        type="search"
+        id="sectionSearchInput"
+        class="search-input"
+        placeholder="ابحث داخل هذا القسم..."
+        oninput="handleSectionSearch(this.value)"
+        onsearch="handleSectionSearch(this.value)"
+      />
+    </div>
+
     <div id="surahCategoriesContainer"></div>
 </section>
 

@@ -122,13 +122,13 @@ path: "sahaba/abu-bakr/story.json",
 data: null
 },
 {
-id: "umar-ibn-al-alkhattab",
+id: "umar-ibn-al-khattab",
 name: "عمر بن الخطاب رضي الله عنه",
 tag: "الفاروق",
 desc: "عدله وفتوحاته وتأسيسه للدواوين.",
 path: "sahaba/umar-ibn-al-alkhattab/story.json",
 data: null
-},
+}, 
 {
 id: "suhaib-elromy",
 name: "صهيب بن سنان الرومي رضي الله عنه",
@@ -138,11 +138,11 @@ path: "sahaba/suhaib-elromy/story.json",
 data: null
 },
 {
-id: "julbaib",
+id: "julaybib",
 name: "جُليبيب رضي الله عنه",
 tag: "الصحابة",
 desc: "الصحابي الذي زوّجه النبي ﷺ بنفسه، واستشهد مقبلاً غير مدبر",
-path: "sahaba/julaybib/story.json",
+path: "sahaba/julbaib/story.json",
 data: null
 },
 {
@@ -191,6 +191,215 @@ navigationStack: []
 window.ACADEMY_STORIES = window.ACADEMY_STORIES || {};
 
 let isHandlingPopState = false;
+
+function normalizeArabic(text = "") {
+return String(text)
+.toLowerCase()
+.replace(/[ًٌٍَُِّْـ]/g, "")
+.replace(/[أإآ]/g, "ا")
+.replace(/ى/g, "ي")
+.replace(/ة/g, "ه")
+.trim();
+}
+
+function buildSearchIndex() {
+const results = [];
+
+ACADEMY_SECTIONS.forEach((sec) => {
+results.push({
+    type: "قسم",
+    title: sec.title,
+    desc: sec.desc,
+    sectionId: sec.id,
+    action: () => openSection(sec.id)
+});
+});
+
+SAHABA_INDEX.forEach((s) => {
+results.push({
+    type: "صحابي",
+    title: s.name,
+    desc: s.desc || "",
+    sectionId: "sahaba",
+    action: () => openSahabiStory(s.id)
+});
+});
+
+STORIES_INDEX.forEach((st) => {
+results.push({
+    type: st.tag || "قصة",
+    title: st.title,
+    desc: st.summary || "",
+    sectionId: st.category,
+    action: () => openStoryBook(st.key)
+});
+});
+
+QURAN_SURAHS_INDEX.forEach((surah) => {
+results.push({
+    type: "سورة",
+    title: surah.title,
+    desc: surah.desc || "",
+    sectionId: "quran",
+    action: () => openQuranSurah(surah.id)
+});
+
+(surah.exams || []).forEach((ex) => {
+    results.push({
+    type: "اختبار",
+    title: ex.title,
+    desc: `${surah.title} — ${ex.desc || ""}`,
+    sectionId: "quran",
+    action: () => startExamFromPath(ex.id, ex.path)
+    });
+});
+});
+
+ASBAB_ELNZOL_INDEX.forEach((surah) => {
+results.push({
+    type: "أسباب النزول",
+    title: surah.surahTitle,
+    desc: surah.desc || "",
+    sectionId: "asbab-elnzol",
+    action: () => openAsbabSurah(surah.id)
+});
+
+(surah.items || []).forEach((item) => {
+    results.push({
+    type: "آية",
+    title: item.ayahTitle,
+    desc: item.reason || surah.surahTitle,
+    sectionId: "asbab-elnzol",
+    action: () => openAsbabItem(surah.id, item.id)
+    });
+});
+});
+
+return results;
+}
+
+let SEARCH_INDEX = buildSearchIndex();
+
+function appendAsbabItemsToSearchIndex(surah, items) {
+if (!surah || !Array.isArray(items) || !items.length) return;
+const existingKeys = new Set(
+SEARCH_INDEX.filter((x) => x.type === "آية").map((x) => `${x.surahId}::${x.itemId}`)
+);
+
+items.forEach((item) => {
+const key = `${surah.id}::${item.id}`;
+if (existingKeys.has(key)) return;
+existingKeys.add(key);
+SEARCH_INDEX.push({
+    type: "آية",
+    surahId: surah.id,
+    itemId: item.id,
+    title: item.ayahTitle,
+    desc: item.reason || surah.surahTitle,
+    sectionId: "asbab-elnzol",
+    action: () => openAsbabItem(surah.id, item.id)
+});
+});
+}
+
+async function preloadAsbabForSearch() {
+if (window.location.protocol === "file:") return;
+await Promise.allSettled(
+ASBAB_ELNZOL_INDEX.map(async (surah) => {
+    const items = await loadAsbabSurahItems(surah);
+    appendAsbabItemsToSearchIndex(surah, items);
+})
+);
+}
+
+function handleGlobalSearch(query) {
+const box = document.getElementById("globalSearchResults");
+const q = normalizeArabic(query);
+if (!box) return;
+
+if (!q) {
+box.hidden = true;
+box.innerHTML = "";
+return;
+}
+
+const matches = SEARCH_INDEX.filter((item) =>
+normalizeArabic(`${item.title} ${item.desc} ${item.type}`).includes(q)
+).slice(0, 12);
+
+if (!matches.length) {
+box.innerHTML = `<div class="search-empty">لا توجد نتائج مطابقة.</div>`;
+box.hidden = false;
+return;
+}
+
+box.innerHTML = matches
+.map(
+    (item, idx) => `
+    <button type="button" class="search-result-item" data-idx="${idx}">
+    <span class="card-tag">${item.type}</span>
+    <strong>${item.title}</strong>
+    <small>${item.desc}</small>
+    </button>
+`
+)
+.join("");
+
+box.querySelectorAll(".search-result-item").forEach((btn) => {
+btn.addEventListener("click", () => {
+    const chosen = matches[Number(btn.dataset.idx)];
+    box.hidden = true;
+    const input = document.getElementById("globalSearchInput");
+    if (input) input.value = "";
+    if (chosen && typeof chosen.action === "function") chosen.action();
+});
+});
+
+box.hidden = false;
+}
+
+function handleSectionSearch(query) {
+const q = normalizeArabic(query);
+const container = document.getElementById("surahCategoriesContainer");
+if (!container) return;
+
+const cards = container.querySelectorAll(".models-grid > .model-card, .model-card");
+cards.forEach((card) => {
+const text = normalizeArabic(card.textContent || "");
+card.style.display = !q || text.includes(q) ? "" : "none";
+});
+}
+
+function handleSectionSearch(query) {
+const q = normalizeArabic(query);
+const container = document.getElementById("surahCategoriesContainer");
+if (!container) return;
+
+const cards = container.querySelectorAll(".models-grid > .model-card, .model-card");
+cards.forEach((card) => {
+const text = normalizeArabic(card.textContent || "");
+card.style.display = !q || text.includes(q) ? "" : "none";
+});
+}
+
+function resetSectionSearch() {
+const input = document.getElementById("sectionSearchInput");
+if (input) input.value = "";
+handleSectionSearch("");
+}
+
+function applySectionSearch() {
+const input = document.getElementById("sectionSearchInput");
+handleSectionSearch(input ? input.value : "");
+}
+
+document.addEventListener("click", (e) => {
+const wrap = document.getElementById("globalSearchWrap");
+const box = document.getElementById("globalSearchResults");
+if (wrap && box && !wrap.contains(e.target)) {
+box.hidden = true;
+}
+});
 
 function getNavSnapshot() {
 return {
@@ -250,6 +459,22 @@ const headerActions = document.getElementById("headerActions");
 if (headerActions) {
 headerActions.style.display = viewId === "surahsView" ? "none" : "flex";
 }
+
+const sectionSearchWrap = document.getElementById("sectionSearchWrap");
+const sectionSearchInput = document.getElementById("sectionSearchInput");
+if (sectionSearchWrap) {
+const showSectionSearch =
+    viewId === "surahExamsView" &&
+    !state.currentAsbabItemId &&
+    !state.currentSahabiId;
+sectionSearchWrap.style.display = showSectionSearch ? "block" : "none";
+if (!showSectionSearch) {
+    resetSectionSearch();
+}
+}
+
+const globalResults = document.getElementById("globalSearchResults");
+if (globalResults) globalResults.hidden = true;
 
 window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -587,6 +812,7 @@ showView("surahExamsView");
 
 try {
 const items = await loadAsbabSurahItems(surah);
+appendAsbabItemsToSearchIndex(surah, items);
 if (!items.length) {
     container.innerHTML = `<div class="asbab-detail-card"><p class="asbab-reason">لا توجد آيات مضافة لهذه السورة بعد.</p></div>`;
     return;
@@ -1418,3 +1644,4 @@ startExamFromPath(state.currentExam.id, retryPath);
 
 renderSectionsGrid();
 syncHistoryState("replace");
+preloadAsbabForSearch();
