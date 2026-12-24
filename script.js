@@ -37,7 +37,7 @@ summary: "الجريمة والغموض، والتشدد في السؤال، و�
 }
 ];
 
-const QURAN_EXAMS_INDEX = [
+const QURAN_EXAMS_INDEX_AL_IMRAN = [
 {
 id: "hizb6",
 surah: "al-imran",
@@ -53,6 +53,37 @@ path: "exams/quraan/al-imran/hizb7.json",
 title: "اختبار الحزب السابع",
 tag: "سورة آل عمران",
 desc: "اختبار تفاعلي لأسئلة الحزب السابع."
+},
+
+];
+
+const QURAN_EXAMS_INDEX_FOSELAT = [
+
+{
+id: "hizb48",
+surah: "foselat",
+path: "exams/quraan/foselat/hizb48-model1.json",
+title: "اختبار الحزب الثامن والاربعون نموذج 1",
+tag: "سورة فصلت",
+desc: "اختبار تفاعلي لأسئلة الحزب الثامن والاربعون ."
+},
+
+{
+id: "hizb48",
+surah: "foselat",
+path: "exams/quraan/foselat/hizb48-model2.json",
+title: "اختبار الحزب الثامن والاربعون نموذج 2",
+tag: "سورة فصلت",
+desc: "اختبار تفاعلي لأسئلة الحزب الثامن والاربعون ."
+},
+
+{
+id: "hizb48",
+surah: "foselat",
+path: "exams/quraan/foselat/hizb48-model3.json",
+title: " اختبار الحزب الثامن والاربعون نموذج 3",
+tag: "سورة فصلت",
+desc: "اختبار تفاعلي لأسئلة الحزب الثامن والاربعون ."
 }
 ];
 
@@ -80,7 +111,7 @@ title: "سورة آل عمران",
 tag: "اختبارات الأحزاب",
 desc: "اختبارات الحزب السادس، الحزب السابع، والاختبار الشامل.",
 exams: [
-    ...QURAN_EXAMS_INDEX,
+    ...QURAN_EXAMS_INDEX_AL_IMRAN,
     {
     id: "al-imran-comprehensive",
     surah: "al-imran",
@@ -90,7 +121,25 @@ exams: [
     desc: "اختبار شامل على سورة آل عمران."
     }
 ]
-}
+},
+
+{
+id: "foselat",
+title: "سورة فصلت",
+tag: "اختبارات الأحزاب",
+desc: "اختبارات الأحزاب، والاختبار الشامل.",
+exams: [
+    ...QURAN_EXAMS_INDEX_FOSELAT,
+    // {
+    // id: "foselat-comprehensive",
+    // surah: "foselat",
+    // path: "exams/quraan/foselat/comprehensive.json",
+    // title:"الاختبار الشامل لسورة فصلت",
+    // tag: "شامل",
+    // desc: "اختبار شامل على سورة فصلت."
+    // }
+]
+},
 ];
 
 const ASBAB_ELNZOL_INDEX = [
@@ -127,6 +176,14 @@ name: "عمر بن الخطاب رضي الله عنه",
 tag: "الفاروق",
 desc: "عدله وفتوحاته وتأسيسه للدواوين.",
 path: "sahaba/umar-ibn-al-alkhattab/story.json",
+data: null
+}, 
+{
+id: "hamza-ibn-abd-al-muttalib",
+name: "حمزة بن عبد المطلب رضي الله عنه",
+tag: "عم النبي ﷺ",
+desc: "عمّ النبي ﷺ وأخوه من الرضاعة، وأسد الله وأسد رسوله، وسيد الشهداء يوم أُحد",
+path: "sahaba/hamza-ibn-abd-al-muttalib/story.json",
 data: null
 }, 
 {
@@ -168,10 +225,91 @@ tag: "الصحابة",
 desc: "سيد قبيلة دوس، وصاحب النور المضيء في الدعوة، وداعية الإسلام الأول في قومه.",
 path: "sahaba/al-tofail/story.json",
 data: null
-}
+},
+{
+id: "aabdullah-ibn-salam",
+name: "عبد الله بن سلام رضي الله عنه",
+tag: "الصحابة",
+desc: "حَبْر اليهود الذي أسلم حين رأى وجه النبي ﷺ، وشهد له رسول الله ﷺ بالجنة وهو يمشي على الأرض",
+path: "sahaba/adullah-ibn-salam/story.json",
+data: null
+},
+{
+id: "amuadh-ibn-jabal",
+name: "معاذ بن جبل الأنصاري رضي الله عنه",
+tag: "الصحابة",
+desc: "أعلم الأمة بالحلال والحرام، ومبعوث النبي ﷺ وداعيته إلى اليمن، وصاحب البشارة النبوية بالمحبة",
+path: "sahaba/moaaz-ibn-gabal/story.json",
+data: null
+},
+{
+id: "aukkasha-ibn-mihsan",
+name: "عُكّاشة بن مِحْصن الأسدي رضي الله عنه",
+tag: "الصحابة",
+desc: " الفارس البدري الذي بشّره النبي ﷺ بدخول الجنة بغير حساب ولا عذاب",
+path: "sahaba/ukkasha-ibn-mihsan/story.json",
+data: null
+},
+{
+id: "kab-ibn-malik",
+name: "كعب بن مالك الأنصاري رضي الله عنه",
+tag: "الصحابة",
+desc: "شاعر الرسول ﷺ وأحد الثلاثة الذين خُلّفوا",
+path: "sahaba/kab-ibn-malik/story.json",
+data: null
+},
+{
+id: "khubayb-ibn-adi",
+name: "خُبيب بن عدي الأنصاري رضي الله عنه",
+tag: "الصحابة",
+desc: " أسير مكة الذي رزقه الله فاكهة الجنة في أسره",
+path: "sahaba/khubayb-ibn-adi/story.json",
+data: null
+},
+{
+id: "abu-lubabah-al-ansari",
+name: "أبو لُبابة الأنصاري رضي الله عنه",
+tag: "الصحابة",
+desc: " الصحابي الذي ربط نفسه بسارية المسجد النبوي توبةً وندماً",
+path: "sahaba/abu-lubabah-al-ansari/story.json",
+data: null
+},
+{
+id: "thabit-ibn-qays",
+name: "ثابت بن قيس بن شماس الأنصاري رضي الله عنه",
+tag: "الصحابة",
+desc: " خطيب رسول الله ﷺ وخطيب الأنصار",
+path: "sahaba/thabit-ibn-qays/story.json",
+data: null
+},
+{
+id: "abu-dujanah-al-ansari",
+name: "أبو دُجانة الأنصاري رضي الله عنه",
+tag: "الصحابة",
+desc: "فارس العصابة الحمراء، الذي أخذ سيف رسول الله ﷺ",
+path: "sahaba/abu-dujanah-al-ansari/story.json",
+data: null
+},
+{
+id: "al-numan-ibn-muqarrin",
+name: "النُّعمان بن مُقَرِّن المُزَني رضي الله عنه",
+tag: "الصحابة",
+desc: " قائد معركة نهاوند (فتح الفتوح)",
+path: "sahaba/al-numan-ibn-muqarrin/story.json",
+data: null
+},
+
+{
+id: "sad-ibn-al-rabi",
+name: "سَعْد بن الرَّبِيع الأنصاري رضي الله عنه",
+tag: "الصحابة",
+desc: "نقيب الأنصار وصاحب الإيثار الخالد مع عبد الرحمن بن عوف",
+path: "sahaba/sad-ibn-al-rabi/story.json",
+data: null
+},
 ];
 
-const ASSET_VERSION = "v6";
+const ASSET_VERSION = "v5";
 const BEST_SCORE_PREFIX = "amal_best_score_";
 
 const state = {
